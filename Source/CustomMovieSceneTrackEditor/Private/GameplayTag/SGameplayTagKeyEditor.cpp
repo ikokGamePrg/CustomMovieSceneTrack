@@ -19,12 +19,15 @@
 SGameplayTagKeyEditor::~SGameplayTagKeyEditor()
 {
 	// Unbind the callback.
-	if (GameplayTagProperty)
+	if (GameplayTagProperty.IsValid())
 	{
-		ISequencerPropertyKeyedStatusHandler& PropertyKeyedStatusHandler = KeyEditor.GetSequencer()->GetPropertyKeyedStatusHandler();
-		PropertyKeyedStatusHandler.GetExternalHandler(GameplayTagProperty).Unbind();
+		if (ISequencer* sequencer = KeyEditor.GetSequencer())
+		{
+			ISequencerPropertyKeyedStatusHandler& PropertyKeyedStatusHandler = KeyEditor.GetSequencer()->GetPropertyKeyedStatusHandler();
+			PropertyKeyedStatusHandler.GetExternalHandler(GameplayTagProperty.Get()).Unbind();
+		}
 
-		GameplayTagProperty = nullptr;
+		GameplayTagProperty.Reset();
 	}
 }
 
@@ -39,13 +42,13 @@ void SGameplayTagKeyEditor::Construct(const FArguments& InArgs, const TSequencer
 	for (TWeakObjectPtr<> Object : Objects)
 	{
 		GameplayTagProperty = InKeyEditor.GetPropertyBindings()->GetProperty(*Object.Get());
-		if (GameplayTagProperty)
+		if (GameplayTagProperty.IsValid())
 		{
 			ISequencerPropertyKeyedStatusHandler& PropertyKeyedStatusHandler = InKeyEditor.GetSequencer()->GetPropertyKeyedStatusHandler();
-			PropertyKeyedStatusHandler.GetExternalHandler(GameplayTagProperty).BindRaw(this, &SGameplayTagKeyEditor::GetPropertyKeyedStatus);
+			PropertyKeyedStatusHandler.GetExternalHandler(GameplayTagProperty.Get()).BindRaw(this, &SGameplayTagKeyEditor::GetPropertyKeyedStatus);
 
 			// Get Category as a Filter
-			Filter = UGameplayTagsManager::GetCategoriesMetaFromField(GameplayTagProperty);
+			Filter = UGameplayTagsManager::GetCategoriesMetaFromField(GameplayTagProperty.Get());
 			break;
 		}
 	}

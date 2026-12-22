@@ -57,5 +57,5 @@ private:
 	 * Pointer to the property whose type is GameplayTag.
 	 * Used to unbind the callback in the destructor.
 	 */
-	FProperty* GameplayTagContainerProperty = nullptr;
+	TWeakFieldPtr<FProperty> GameplayTagContainerProperty = nullptr;
 };
